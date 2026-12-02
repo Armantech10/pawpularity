@@ -4,7 +4,6 @@ import { ActivityFeed } from '../components/ActivityFeed';
 import { Icon } from '../components/Icon';
 import { MilestonesCard } from '../components/MilestonesCard';
 import { PetAvatar } from '../components/PetAvatar';
-import { PlayerIdBadge } from '../components/PlayerIdBadge';
 import {
   formatCooldown,
   getLevelInfo,
@@ -49,22 +48,22 @@ export function MyPetScreen({ player, now, feedback, onOwnerAction }: MyPetScree
       >
         <div className="room-lighting" aria-hidden="true" />
         <header className="my-pet-hud">
-          <div className="pet-name-lockup">
-            <span>Your companion</span>
-            <h1 id="my-pet-heading">{player.pet.name}</h1>
-            <small><span className="mood-dot" /> {mood.label} · Level {level.level}</small>
+          <div className="pet-scene-hud">
+            <div className="pet-name-lockup">
+              <span>Your companion</span>
+              <h1 id="my-pet-heading">{player.pet.name}</h1>
+              <small><span className="mood-dot" /> {mood.label} · Level {level.level}</small>
+            </div>
+            <div className="home-meter-hud" aria-label="Pet status">
+              <div><span>Food</span><strong>{player.pet.hunger}%</strong><i style={{ width: `${player.pet.hunger}%` }} /></div>
+              <div><span>Happy</span><strong>{player.pet.happiness}%</strong><i style={{ width: `${player.pet.happiness}%` }} /></div>
+              <div><span>Next level</span><strong>{level.currentLevelXp}/{level.xpForNextLevel}</strong><i style={{ width: `${level.progressPercent}%` }} /></div>
+            </div>
           </div>
-          <PlayerIdBadge playerId={player.id} label="Share ID" />
         </header>
 
-        <div className="home-meter-hud" aria-label="Pet status">
-          <div><span>Food</span><strong>{player.pet.hunger}%</strong><i style={{ width: `${player.pet.hunger}%` }} /></div>
-          <div><span>Happy</span><strong>{player.pet.happiness}%</strong><i style={{ width: `${player.pet.happiness}%` }} /></div>
-          <div><span>Next level</span><strong>{level.currentLevelXp}/{level.xpForNextLevel}</strong><i style={{ width: `${level.progressPercent}%` }} /></div>
-        </div>
-
         <div className="home-pet">
-          <PetAvatar species={player.pet.species} mood={mood.mood} name={player.pet.name} size={410} reaction={reaction} />
+          <PetAvatar species={player.pet.species} mood={mood.mood} name={player.pet.name} size={340} reaction={reaction} />
           <div className="room-speech" role="status">{reaction ? reactionCopy(reaction) : mood.hint}</div>
         </div>
 

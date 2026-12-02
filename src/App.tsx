@@ -665,7 +665,7 @@ export function App() {
               </nav>
 
               <div className="header-id-wrap">
-                <PlayerIdBadge playerId={activePlayer.id} label="ID" />
+                <PlayerIdBadge playerId={activePlayer.id} label="Share ID" />
               </div>
             </>
           )}

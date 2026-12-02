@@ -133,10 +133,15 @@ export function ActivitiesScreen({ player, mode, now, onCareAction }: Activities
       >
         <div className="room-lighting" aria-hidden="true" />
         <header className="room-topbar">
-          <div className="room-title">
-            <span>{player.pet.name}’s home</span>
-            <h1 id="room-heading">{ROOMS[roomIndex].name}</h1>
-            <small>{ROOMS[roomIndex].detail}</small>
+          <div className="room-scene-hud">
+            <div className="room-title">
+              <span>{player.pet.name}’s home</span>
+              <h1 id="room-heading">{ROOMS[roomIndex].name}</h1>
+              <small>{ROOMS[roomIndex].detail}</small>
+            </div>
+            <div className="scene-hud">
+              <WellnessMeters food={player.pet.hunger} energy={extras.energy} health={extras.health} happiness={player.pet.happiness} />
+            </div>
           </div>
           <div className="room-topbar-right">
             <span className="device-save-tag">Device-local extras</span>
@@ -147,12 +152,8 @@ export function ActivitiesScreen({ player, mode, now, onCareAction }: Activities
           </div>
         </header>
 
-        <div className="scene-hud">
-          <WellnessMeters food={player.pet.hunger} energy={extras.energy} health={extras.health} happiness={player.pet.happiness} />
-        </div>
-
         <div className="immersive-pet">
-          <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={390} accessory={extras.equipped} />
+          <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={330} accessory={extras.equipped} />
           <div className="room-speech">{roomSpeech(room, player.pet.name)}</div>
         </div>
 
