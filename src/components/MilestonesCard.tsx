@@ -1,5 +1,6 @@
 import { getLevelInfo, getMilestoneProgress, MILESTONES } from '../game/rules';
 import { StatBar } from './StatBar';
+import { Icon } from './Icon';
 
 interface MilestonesCardProps {
   xp: number;
@@ -14,7 +15,7 @@ export function MilestonesCard({ xp, petName }: MilestonesCardProps) {
   return (
     <section className="card" aria-labelledby="milestones-heading">
       <h2 id="milestones-heading" className="section-heading">
-        🏆 Milestones
+        <Icon name="trophy" /> Milestones
       </h2>
 
       {nextMilestone ? (

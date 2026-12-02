@@ -1,5 +1,6 @@
 import { getLevelInfo, getMoodDisplay, SPECIES_CATALOG } from '../game/rules';
-import type { PlayerProfile } from '../game/types';
+import type { CSSProperties } from 'react';
+import type { OwnerActionId, PlayerProfile } from '../game/types';
 import { PetAvatar } from './PetAvatar';
 import { StatBar } from './StatBar';
 
@@ -7,9 +8,17 @@ interface PetStageCardProps {
   profile: PlayerProfile;
   isOwnPet: boolean;
   now: number;
+  reaction?: OwnerActionId | null;
 }
 
-export function PetStageCard({ profile, isOwnPet, now }: PetStageCardProps) {
+const REACTION_COPY: Record<OwnerActionId, string> = {
+  feed: 'That was delicious. Thank you!',
+  pet: 'You always know the best spot.',
+  play: 'Again, again! I almost caught it.',
+  groom: 'Look at me—soft and splendid.',
+};
+
+export function PetStageCard({ profile, isOwnPet, now, reaction = null }: PetStageCardProps) {
   const { pet } = profile;
   const species = SPECIES_CATALOG[pet.species];
   const levelInfo = getLevelInfo(pet.xp);
@@ -19,29 +28,23 @@ export function PetStageCard({ profile, isOwnPet, now }: PetStageCardProps) {
     <section
       className="card"
       aria-label={`${pet.name}'s profile`}
-      style={{ padding: '18px' }}
+      style={{ padding: '14px' }}
     >
       <div
         className="pet-stage"
-        style={{
-          background: `linear-gradient(180deg, ${species.softBg} 0%, #fffaf4 100%)`,
-        }}
+        style={{ '--pet-accent': species.softBg } as CSSProperties}
       >
         <div className="pet-stage-top">
           <span className="level-badge" aria-label={`Level ${levelInfo.level}`}>
-            ✨ Level {levelInfo.level}
+            Level {levelInfo.level}
           </span>
           <span className={`mood-badge ${moodDisplay.badgeTone}`}>
-            {moodDisplay.mood === 'happy' && '💛'}
-            {moodDisplay.mood === 'hungry' && '🍪'}
-            {moodDisplay.mood === 'playing' && '🧶'}
-            {moodDisplay.mood === 'idle' && '🌿'}
-            {' '}Mood: {moodDisplay.label}
+            <span className="mood-dot" /> {moodDisplay.label}
           </span>
         </div>
 
         <div className="pet-figure-wrap">
-          <PetAvatar species={pet.species} mood={moodDisplay.mood} name={pet.name} size={196} />
+          <PetAvatar species={pet.species} mood={moodDisplay.mood} name={pet.name} size={238} reaction={reaction} />
         </div>
 
         <h1 className="pet-name-heading">{pet.name}</h1>
@@ -53,7 +56,7 @@ export function PetStageCard({ profile, isOwnPet, now }: PetStageCardProps) {
         </p>
 
         <div className="pet-speech" role="status" aria-live="polite">
-          {moodDisplay.hint}
+          {reaction ? REACTION_COPY[reaction] : moodDisplay.hint}
         </div>
       </div>
 

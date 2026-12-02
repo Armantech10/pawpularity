@@ -1,0 +1,10 @@
+{
+  "description": "A project setup utility that bootstraps imported projects and configures deployment and preview workflows, helping teams verify release readiness.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

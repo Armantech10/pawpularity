@@ -1,10 +1,13 @@
-import type { PetMood, PetSpecies } from '../game/types';
+import { useId } from 'react';
+import type { OwnerActionId, PetMood, PetSpecies } from '../game/types';
 
 interface PetAvatarProps {
   species: PetSpecies;
   mood: PetMood;
   name: string;
   size?: number;
+  reaction?: OwnerActionId | null;
+  accessory?: string | null;
 }
 
 const PALETTES: Record<
@@ -41,9 +44,12 @@ const PALETTES: Record<
   },
 };
 
-export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
+export function PetAvatar({ species, mood, name, size = 190, reaction = null, accessory = null }: PetAvatarProps) {
   const palette = PALETTES[species];
   const animClass = `pet-anim-${mood}`;
+  const id = useId().replace(/:/g, '');
+  const furGradient = `fur-${id}`;
+  const bodyShadow = `shadow-${id}`;
 
   return (
     <svg
@@ -54,10 +60,24 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
       aria-label={`${name} the ${species}, currently feeling ${mood}`}
       style={{ overflow: 'visible' }}
     >
+      <defs>
+        <linearGradient id={furGradient} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".38" />
+          <stop offset=".3" stopColor={palette.primary} />
+          <stop offset="1" stopColor={palette.secondary} />
+        </linearGradient>
+        <filter id={bodyShadow} x="-30%" y="-30%" width="160%" height="180%">
+          <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#4b2c21" floodOpacity=".22" />
+        </filter>
+        <radialGradient id={`rug-${id}`}>
+          <stop offset="0" stopColor="#6e4837" stopOpacity=".34" />
+          <stop offset="1" stopColor="#6e4837" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       {/* Cozy rug shadow */}
-      <ellipse cx="110" cy="192" rx="64" ry="13" fill="#EBD7C3" opacity="0.75" />
+      <ellipse cx="110" cy="194" rx="76" ry="18" fill={`url(#rug-${id})`} />
 
-      <g className={animClass}>
+      <g className={`${animClass}${reaction ? ` pet-react-${reaction}` : ''}`} filter={`url(#${bodyShadow})`}>
         {/* Tail */}
         {species === 'fox' && (
           <path
@@ -203,11 +223,12 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
           cy="152"
           rx="48"
           ry="40"
-          fill={palette.primary}
+          fill={`url(#${furGradient})`}
           stroke={palette.secondary}
           strokeWidth="3"
         />
-        <ellipse cx="110" cy="158" rx="30" ry="26" fill={palette.belly} />
+        <ellipse cx="110" cy="158" rx="30" ry="26" fill={palette.belly} opacity=".94" />
+        <ellipse cx="93" cy="138" rx="17" ry="10" fill="#fff" opacity=".16" transform="rotate(-18 93 138)" />
 
         {/* Collar */}
         <path
@@ -218,6 +239,15 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
           strokeLinecap="round"
         />
         <circle cx="110" cy="134" r="6" fill="#F4B942" stroke="#B67C14" strokeWidth="1.5" />
+        {accessory === 'coral-scarf' && (
+          <path d="M76 127 Q110 145 144 127 L137 145 Q110 154 83 145 Z" fill="#ed6d50" stroke="#b94b35" strokeWidth="2" />
+        )}
+        {accessory === 'moon-charm' && (
+          <path d="M108 136a8 8 0 1 0 8 8 6 6 0 1 1-8-8Z" fill="#f4d98a" stroke="#9b7c43" strokeWidth="1.5" />
+        )}
+        {accessory === 'garden-crown' && (
+          <path d="M78 58 88 42l12 13 11-18 12 18 13-13 7 18Z" fill="#f2b84a" stroke="#a86d21" strokeWidth="2" strokeLinejoin="round" />
+        )}
 
         {/* Head */}
         <ellipse
@@ -225,10 +255,11 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
           cy="94"
           rx="54"
           ry="44"
-          fill={palette.primary}
+          fill={`url(#${furGradient})`}
           stroke={palette.secondary}
           strokeWidth="3"
         />
+        <ellipse cx="92" cy="72" rx="22" ry="10" fill="#fff" opacity=".18" transform="rotate(-14 92 72)" />
 
         {/* Fox white cheeks */}
         {species === 'fox' && (

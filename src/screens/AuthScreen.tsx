@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { PetAvatar } from '../components/PetAvatar';
 import type { PlayerProfile } from '../game/types';
 import { signInWithEmail, signUpWithEmail } from '../services/pawpularityApi';
 
@@ -56,7 +57,17 @@ export function AuthScreen({ localCandidate, onUseLocalDemo }: AuthScreenProps) 
   }
 
   return (
-    <div style={{ maxWidth: '520px', margin: '18px auto 0' }}>
+    <div className="auth-layout">
+      <aside className="auth-story" aria-label="Welcome to Pawpularity">
+        <div className="auth-glow" />
+        <span className="eyebrow">A little world of your own</span>
+        <h1>Meet the friend who’s always happy to see you.</h1>
+        <p>Care, play, and grow together—one small moment at a time.</p>
+        <div className="auth-pet">
+          <PetAvatar species="fox" mood="happy" name="Pip" size={270} />
+          <span className="auth-pet-note">“I saved you the sunny spot.”</span>
+        </div>
+      </aside>
       <section className="card" aria-labelledby="auth-heading">
         <div style={{ textAlign: 'center', marginBottom: '18px' }}>
           <span
@@ -70,7 +81,7 @@ export function AuthScreen({ localCandidate, onUseLocalDemo }: AuthScreenProps) 
               fontSize: '0.84rem',
             }}
           >
-            🐾 Pawpularity Online
+            Pawpularity Online
           </span>
           <h1 id="auth-heading" style={{ margin: '10px 0 6px', fontSize: '1.75rem', fontWeight: 800 }}>
             {tab === 'signin' ? 'Welcome back!' : 'Create your player account'}

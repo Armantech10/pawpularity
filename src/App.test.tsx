@@ -12,7 +12,7 @@ describe('Pawpularity App flows', () => {
     render(<App />);
 
     // Onboarding screen
-    expect(screen.getByRole('heading', { name: /adopt your own cozy companion/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /a cozy little world for your new best friend/i })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/your display name/i), { target: { value: 'Alex' } });
     fireEvent.click(screen.getByRole('button', { name: /pip fox/i }));
@@ -61,7 +61,7 @@ describe('Pawpularity App flows', () => {
     // Settings screen updates display name, pet name, and privacy (without redundant ID badge)
     fireEvent.click(within(desktopNav).getByRole('button', { name: /settings/i }));
     expect(screen.queryByLabelText(/your id: paw-/i)).not.toBeInTheDocument();
-    expect(screen.getByLabelText(/^id: paw-/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^share id: paw-/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText(/display name/i), { target: { value: 'Jordan' } });
     fireEvent.change(screen.getByLabelText(/pet name/i), { target: { value: 'Waffles' } });
     fireEvent.click(screen.getByRole('switch', { name: /public pet profile/i }));
