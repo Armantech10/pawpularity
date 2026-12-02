@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import { ActivityFeed } from '../components/ActivityFeed';
+import { Icon } from '../components/Icon';
 import { MilestonesCard } from '../components/MilestonesCard';
 import { PetStageCard } from '../components/PetStageCard';
 import { PlayerIdBadge } from '../components/PlayerIdBadge';
@@ -19,10 +21,32 @@ interface MyPetScreenProps {
 const ORDERED_ACTIONS: OwnerActionId[] = ['feed', 'pet', 'play', 'groom'];
 
 export function MyPetScreen({ player, now, feedback, onOwnerAction }: MyPetScreenProps) {
+  const [reaction, setReaction] = useState<OwnerActionId | null>(null);
+  const reactionTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (reactionTimer.current) window.clearTimeout(reactionTimer.current);
+  }, []);
+
+  function runAction(actionId: OwnerActionId) {
+    setReaction(actionId);
+    if (reactionTimer.current) window.clearTimeout(reactionTimer.current);
+    reactionTimer.current = window.setTimeout(() => setReaction(null), 1800);
+    onOwnerAction(actionId);
+  }
+
   return (
+    <>
+    <div className="page-intro dashboard-intro">
+      <div>
+        <span className="eyebrow">Your companion</span>
+        <h1>A lovely day with {player.pet.name}</h1>
+      </div>
+      <PlayerIdBadge playerId={player.id} label="Share ID" />
+    </div>
     <div className="dashboard-grid">
       <div className="stack-col">
-        <PetStageCard profile={player} isOwnPet now={now} />
+        <PetStageCard profile={player} isOwnPet now={now} reaction={reaction} />
 
         <section className="card" aria-labelledby="care-heading">
           <div
@@ -35,9 +59,8 @@ export function MyPetScreen({ player, now, feedback, onOwnerAction }: MyPetScree
             }}
           >
             <h2 id="care-heading" className="section-heading">
-              🌿 Care Actions
+              Care moments
             </h2>
-            <PlayerIdBadge playerId={player.id} label="Share ID" />
           </div>
 
           <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
@@ -56,11 +79,11 @@ export function MyPetScreen({ player, now, feedback, onOwnerAction }: MyPetScree
                   type="button"
                   className="action-tile"
                   disabled={onCooldown}
-                  onClick={() => onOwnerAction(actionId)}
+                  onClick={() => runAction(actionId)}
                 >
                   <div className="action-tile-top">
                     <span className="action-title">
-                      <span aria-hidden="true">{def.icon}</span>
+                      <span className={`action-symbol action-${actionId}`} aria-hidden="true"><Icon name="sparkle" size={18} /></span>
                       <span>{def.label}</span>
                     </span>
                     {onCooldown ? (
@@ -88,5 +111,6 @@ export function MyPetScreen({ player, now, feedback, onOwnerAction }: MyPetScree
         <ActivityFeed entries={player.pet.activityHistory} petName={player.pet.name} now={now} />
       </div>
     </div>
+    </>
   );
 }

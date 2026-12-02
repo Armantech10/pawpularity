@@ -90,6 +90,11 @@ export function VisitPetScreen({
 
   return (
     <div className="stack-col">
+      <div className="page-intro">
+        <span className="eyebrow">A friendly visit</span>
+        <h1>Welcome to {targetPlayer.pet.name}’s place</h1>
+        <p>Owned by {targetPlayer.displayName}. Leave a little kindness before you go.</p>
+      </div>
       <div
         className="card"
         style={{
@@ -134,7 +139,7 @@ export function VisitPetScreen({
 
           <section className="card" aria-labelledby="visitor-actions-heading">
             <h2 id="visitor-actions-heading" className="section-heading">
-              🎁 Supportive Visitor Actions
+              Visit moments
             </h2>
             <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
               Send {targetPlayer.pet.name} a friendly hello! Your visit is recorded in their activity

@@ -1,10 +1,12 @@
-import type { PetMood, PetSpecies } from '../game/types';
+import { useId } from 'react';
+import type { OwnerActionId, PetMood, PetSpecies } from '../game/types';
 
 interface PetAvatarProps {
   species: PetSpecies;
   mood: PetMood;
   name: string;
   size?: number;
+  reaction?: OwnerActionId | null;
 }
 
 const PALETTES: Record<
@@ -41,9 +43,12 @@ const PALETTES: Record<
   },
 };
 
-export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
+export function PetAvatar({ species, mood, name, size = 190, reaction = null }: PetAvatarProps) {
   const palette = PALETTES[species];
   const animClass = `pet-anim-${mood}`;
+  const id = useId().replace(/:/g, '');
+  const furGradient = `fur-${id}`;
+  const bodyShadow = `shadow-${id}`;
 
   return (
     <svg
@@ -54,10 +59,24 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
       aria-label={`${name} the ${species}, currently feeling ${mood}`}
       style={{ overflow: 'visible' }}
     >
+      <defs>
+        <linearGradient id={furGradient} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity=".38" />
+          <stop offset=".3" stopColor={palette.primary} />
+          <stop offset="1" stopColor={palette.secondary} />
+        </linearGradient>
+        <filter id={bodyShadow} x="-30%" y="-30%" width="160%" height="180%">
+          <feDropShadow dx="0" dy="8" stdDeviation="7" floodColor="#4b2c21" floodOpacity=".22" />
+        </filter>
+        <radialGradient id={`rug-${id}`}>
+          <stop offset="0" stopColor="#6e4837" stopOpacity=".34" />
+          <stop offset="1" stopColor="#6e4837" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       {/* Cozy rug shadow */}
-      <ellipse cx="110" cy="192" rx="64" ry="13" fill="#EBD7C3" opacity="0.75" />
+      <ellipse cx="110" cy="194" rx="76" ry="18" fill={`url(#rug-${id})`} />
 
-      <g className={animClass}>
+      <g className={`${animClass}${reaction ? ` pet-react-${reaction}` : ''}`} filter={`url(#${bodyShadow})`}>
         {/* Tail */}
         {species === 'fox' && (
           <path
@@ -203,11 +222,12 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
           cy="152"
           rx="48"
           ry="40"
-          fill={palette.primary}
+          fill={`url(#${furGradient})`}
           stroke={palette.secondary}
           strokeWidth="3"
         />
-        <ellipse cx="110" cy="158" rx="30" ry="26" fill={palette.belly} />
+        <ellipse cx="110" cy="158" rx="30" ry="26" fill={palette.belly} opacity=".94" />
+        <ellipse cx="93" cy="138" rx="17" ry="10" fill="#fff" opacity=".16" transform="rotate(-18 93 138)" />
 
         {/* Collar */}
         <path
@@ -225,10 +245,11 @@ export function PetAvatar({ species, mood, name, size = 190 }: PetAvatarProps) {
           cy="94"
           rx="54"
           ry="44"
-          fill={palette.primary}
+          fill={`url(#${furGradient})`}
           stroke={palette.secondary}
           strokeWidth="3"
         />
+        <ellipse cx="92" cy="72" rx="22" ry="10" fill="#fff" opacity=".18" transform="rotate(-14 92 72)" />
 
         {/* Fox white cheeks */}
         {species === 'fox' && (

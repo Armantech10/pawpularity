@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { useCallback, useEffect, useState } from 'react';
+import { Icon } from './components/Icon';
 import { PlayerIdBadge } from './components/PlayerIdBadge';
 import { STARTER_FRIEND_IDS } from './game/demoData';
 import { generatePlayerId } from './game/id';
@@ -58,8 +59,17 @@ interface FeedbackBannerState {
   text: string;
 }
 
+type ThemeMode = 'day' | 'night';
+
+function getInitialTheme(): ThemeMode {
+  const saved = window.localStorage.getItem('pawpularity-theme');
+  if (saved === 'day' || saved === 'night') return saved;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'night' : 'day';
+}
+
 export function App() {
   const [store, setStore] = useState<PawpularityStore>(() => loadStore());
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [view, setView] = useState<ScreenView>({ name: 'home' });
   const [now, setNow] = useState<number>(() => Date.now());
   const [ownerFeedback, setOwnerFeedback] = useState<FeedbackBannerState | null>(null);
@@ -88,6 +98,12 @@ export function App() {
   useEffect(() => {
     saveStore(store);
   }, [store]);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme === 'night' ? 'dark' : 'light';
+    window.localStorage.setItem('pawpularity-theme', theme);
+  }, [theme]);
 
   // Listen for Supabase Auth session changes
   useEffect(() => {
@@ -601,10 +617,8 @@ export function App() {
             onClick={() => activePlayer && navigateTo({ name: 'home' })}
             aria-label="Pawpularity home"
           >
-            <span className="brand-mark" aria-hidden="true">
-              🐾
-            </span>
-            <span>Pawpularity</span>
+            <span className="brand-mark"><Icon name="paw" size={21} /></span>
+            <span className="brand-copy">Pawpularity<small>Life is better with paws</small></span>
           </button>
 
           {!showAuthGate && activePlayer && (
@@ -616,7 +630,7 @@ export function App() {
                   aria-current={view.name === 'home' ? 'page' : undefined}
                   onClick={() => navigateTo({ name: 'home' })}
                 >
-                  🏡 My Pet
+                  <Icon name="home" /> My Pet
                 </button>
                 <button
                   type="button"
@@ -626,7 +640,7 @@ export function App() {
                   }
                   onClick={() => navigateTo({ name: 'friends' })}
                 >
-                  💛 Friends
+                  <Icon name="friends" /> Friends
                 </button>
                 <button
                   type="button"
@@ -634,7 +648,7 @@ export function App() {
                   aria-current={view.name === 'settings' ? 'page' : undefined}
                   onClick={() => navigateTo({ name: 'settings' })}
                 >
-                  ⚙️ Settings
+                  <Icon name="settings" /> Settings
                 </button>
               </nav>
 
@@ -732,6 +746,8 @@ export function App() {
         ) : (
           <SettingsScreen
             mode={mode}
+            theme={theme}
+            onThemeChange={setTheme}
             isSupabaseConfigured={isSupabaseConfigured}
             userEmail={session?.user.email ?? null}
             player={activePlayer}
@@ -758,7 +774,7 @@ export function App() {
             aria-current={view.name === 'home' ? 'page' : undefined}
             onClick={() => navigateTo({ name: 'home' })}
           >
-            🏡 My Pet
+            <Icon name="home" /> <span>My Pet</span>
           </button>
           <button
             type="button"
@@ -766,7 +782,7 @@ export function App() {
             aria-current={view.name === 'friends' || view.name === 'visit' ? 'page' : undefined}
             onClick={() => navigateTo({ name: 'friends' })}
           >
-            💛 Friends
+            <Icon name="friends" /> <span>Friends</span>
           </button>
           <button
             type="button"
@@ -774,7 +790,7 @@ export function App() {
             aria-current={view.name === 'settings' ? 'page' : undefined}
             onClick={() => navigateTo({ name: 'settings' })}
           >
-            ⚙️ Settings
+            <Icon name="settings" /> <span>Settings</span>
           </button>
         </nav>
       )}

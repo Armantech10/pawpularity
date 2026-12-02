@@ -14,6 +14,8 @@ interface SettingsScreenProps {
   onResetGame: () => void;
   onSignOut?: () => void | Promise<void>;
   onSwitchToOnline?: () => void;
+  theme: 'day' | 'night';
+  onThemeChange: (theme: 'day' | 'night') => void;
 }
 
 export function SettingsScreen({
@@ -25,6 +27,8 @@ export function SettingsScreen({
   onResetGame,
   onSignOut,
   onSwitchToOnline,
+  theme,
+  onThemeChange,
 }: SettingsScreenProps) {
   const [displayName, setDisplayName] = useState(player.displayName);
   const [petName, setPetName] = useState(player.pet.name);
@@ -62,14 +66,34 @@ export function SettingsScreen({
   }
 
   return (
-    <div style={{ maxWidth: '640px', margin: '0 auto' }} className="stack-col">
+    <div className="settings-layout stack-col">
+      <div className="page-intro">
+        <span className="eyebrow">Your space</span>
+        <h1>Settings</h1>
+        <p>Make Pawpularity feel like home for you and {player.pet.name}.</p>
+      </div>
+      <section className="card" aria-labelledby="appearance-heading">
+        <div className="section-kicker">Appearance</div>
+        <h2 id="appearance-heading" className="section-heading">Choose your atmosphere</h2>
+        <p className="section-copy">Your choice applies everywhere and is remembered on this device.</p>
+        <div className="theme-picker" role="radiogroup" aria-label="Color theme">
+          <button type="button" className="theme-option day-preview" role="radio" aria-checked={theme === 'day'} onClick={() => onThemeChange('day')}>
+            <span className="theme-swatch"><span /></span>
+            <span><strong>Day</strong><small>Warm sunlight</small></span>
+          </button>
+          <button type="button" className="theme-option night-preview" role="radio" aria-checked={theme === 'night'} onClick={() => onThemeChange('night')}>
+            <span className="theme-swatch"><span /></span>
+            <span><strong>Night</strong><small>Cozy moonlight</small></span>
+          </button>
+        </div>
+      </section>
       <section className="card" aria-labelledby="settings-heading">
         <h1
           id="settings-heading"
           className="section-heading"
           style={{ fontSize: '1.35rem', marginBottom: '18px' }}
         >
-          ⚙️ Profile & Pet Settings
+          Profile &amp; pet
         </h1>
 
         <form onSubmit={handleSubmit} className="stack-col" noValidate>
@@ -151,7 +175,7 @@ export function SettingsScreen({
       {mode === 'online' ? (
         <section className="card" aria-labelledby="account-heading">
           <h2 id="account-heading" className="section-heading">
-            ☁️ Online Account
+            Online account
           </h2>
           <p style={{ margin: '8px 0 14px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             Signed in as <strong>{userEmail ?? 'authenticated player'}</strong>. Your pet, friends,
@@ -167,7 +191,7 @@ export function SettingsScreen({
       ) : (
         <section className="card" aria-labelledby="local-data-heading">
           <h2 id="local-data-heading" className="section-heading">
-            💾 Local Demo Mode
+            Local Demo Mode
           </h2>
           <p style={{ margin: '8px 0 14px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             {isSupabaseConfigured

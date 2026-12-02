@@ -78,7 +78,7 @@ export function OnboardingScreen({
   const candidateLevel = migrationCandidate ? getLevelInfo(migrationCandidate.pet.xp).level : 1;
 
   return (
-    <div style={{ maxWidth: '680px', margin: '18px auto 0' }}>
+    <div className="onboarding-layout">
       <section className="card" aria-labelledby="welcome-heading">
         <div style={{ textAlign: 'center', marginBottom: '20px' }}>
           <span
@@ -92,7 +92,7 @@ export function OnboardingScreen({
               fontSize: '0.84rem',
             }}
           >
-            🐾 Welcome to Pawpularity
+            Welcome to Pawpularity
           </span>
           <h1
             id="welcome-heading"

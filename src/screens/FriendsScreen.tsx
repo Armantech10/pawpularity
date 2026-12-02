@@ -135,9 +135,14 @@ export function FriendsScreen({
 
   return (
     <div className="stack-col">
+      <div className="page-intro">
+        <span className="eyebrow">Your neighborhood</span>
+        <h1>Friends &amp; visits</h1>
+        <p>Find familiar faces and make a companion’s day.</p>
+      </div>
       <section className="card" aria-labelledby="lookup-heading">
         <h1 id="lookup-heading" className="section-heading" style={{ fontSize: '1.35rem' }}>
-          🔎 Find a Player by ID
+          Find a player by ID
         </h1>
         <p style={{ margin: '6px 0 14px', color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
           {mode === 'online'
@@ -237,7 +242,7 @@ export function FriendsScreen({
       <section className="card" aria-labelledby="friends-list-heading">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
           <h2 id="friends-list-heading" className="section-heading">
-            💛 Friends ({friends.length})
+            Your friends <span className="count-badge">{friends.length}</span>
           </h2>
         </div>
 

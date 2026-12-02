@@ -1,4 +1,5 @@
 import type { ActivityEntry } from '../game/types';
+import { Icon } from './Icon';
 
 interface ActivityFeedProps {
   entries: ActivityEntry[];
@@ -32,7 +33,7 @@ export function ActivityFeed({ entries, petName, now }: ActivityFeedProps) {
   return (
     <section className="card" aria-labelledby="activity-heading">
       <h2 id="activity-heading" className="section-heading">
-        📖 Pet Activity History
+        <Icon name="history" /> Recent moments
       </h2>
 
       {entries.length === 0 ? (
