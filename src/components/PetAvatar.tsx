@@ -7,6 +7,7 @@ interface PetAvatarProps {
   name: string;
   size?: number;
   reaction?: OwnerActionId | null;
+  accessory?: string | null;
 }
 
 const PALETTES: Record<
@@ -43,7 +44,7 @@ const PALETTES: Record<
   },
 };
 
-export function PetAvatar({ species, mood, name, size = 190, reaction = null }: PetAvatarProps) {
+export function PetAvatar({ species, mood, name, size = 190, reaction = null, accessory = null }: PetAvatarProps) {
   const palette = PALETTES[species];
   const animClass = `pet-anim-${mood}`;
   const id = useId().replace(/:/g, '');
@@ -238,6 +239,15 @@ export function PetAvatar({ species, mood, name, size = 190, reaction = null }: 
           strokeLinecap="round"
         />
         <circle cx="110" cy="134" r="6" fill="#F4B942" stroke="#B67C14" strokeWidth="1.5" />
+        {accessory === 'coral-scarf' && (
+          <path d="M76 127 Q110 145 144 127 L137 145 Q110 154 83 145 Z" fill="#ed6d50" stroke="#b94b35" strokeWidth="2" />
+        )}
+        {accessory === 'moon-charm' && (
+          <path d="M108 136a8 8 0 1 0 8 8 6 6 0 1 1-8-8Z" fill="#f4d98a" stroke="#9b7c43" strokeWidth="1.5" />
+        )}
+        {accessory === 'garden-crown' && (
+          <path d="M78 58 88 42l12 13 11-18 12 18 13-13 7 18Z" fill="#f2b84a" stroke="#a86d21" strokeWidth="2" strokeLinejoin="round" />
+        )}
 
         {/* Head */}
         <ellipse

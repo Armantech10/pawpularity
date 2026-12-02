@@ -1,0 +1,239 @@
+import { useEffect, useState } from 'react';
+import { MiniGames } from '../components/MiniGames';
+import { PetAvatar } from '../components/PetAvatar';
+import { WellnessMeters } from '../components/WellnessMeters';
+import { loadActivityExtras, saveActivityExtras, type ActivityExtras } from '../game/activityStorage';
+import { getMoodDisplay } from '../game/rules';
+import type { OwnerActionId, PlayerProfile } from '../game/types';
+
+interface ActivitiesScreenProps {
+  player: PlayerProfile;
+  mode: 'local' | 'online';
+  now: number;
+  onCareAction: (action: OwnerActionId) => Promise<boolean | void>;
+}
+
+type RoomId = 'kitchen' | 'bathroom' | 'clinic' | 'bedroom';
+
+const ROOMS: Array<{ id: RoomId; name: string; detail: string }> = [
+  { id: 'kitchen', name: 'Kitchen', detail: 'Fresh bites & warm bowls' },
+  { id: 'bathroom', name: 'Bathroom', detail: 'Bubbles, brushes & fluff' },
+  { id: 'clinic', name: 'Clinic', detail: 'Gentle wellness care' },
+  { id: 'bedroom', name: 'Bedroom', detail: 'Quiet naps & soft light' },
+];
+
+const UNLOCKS = [
+  { id: 'coral-scarf', name: 'Coral scarf', price: 18 },
+  { id: 'moon-charm', name: 'Moon charm', price: 24 },
+  { id: 'garden-crown', name: 'Garden crown', price: 30 },
+];
+
+export function ActivitiesScreen({ player, mode, now, onCareAction }: ActivitiesScreenProps) {
+  const [room, setRoom] = useState<RoomId>('kitchen');
+  const [extras, setExtras] = useState<ActivityExtras>(() => loadActivityExtras(player.id));
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const mood = getMoodDisplay(player.pet, now).mood;
+
+  useEffect(() => {
+    setExtras(loadActivityExtras(player.id));
+  }, [player.id]);
+
+  useEffect(() => {
+    saveActivityExtras(player.id, extras);
+  }, [extras, player.id]);
+
+  function updateExtras(patch: Partial<ActivityExtras>, journal?: string) {
+    setExtras((current) => ({
+      ...current,
+      ...patch,
+      localJournal: journal
+        ? [{ id: `${Date.now()}-${journal}`, text: journal, at: Date.now() }, ...current.localJournal].slice(0, 8)
+        : current.localJournal,
+    }));
+  }
+
+  async function runCare(action: OwnerActionId, message: string, energyDelta = 0, healthDelta = 0) {
+    const ok = await onCareAction(action);
+    if (!ok) {
+      setFeedback('That care moment is resting. Try another room while the cooldown finishes.');
+      return;
+    }
+    setExtras((current) => ({
+      ...current,
+      coins: current.coins + 4,
+      energy: Math.max(0, Math.min(100, current.energy + energyDelta)),
+      health: Math.max(0, Math.min(100, current.health + healthDelta)),
+    }));
+    setFeedback(`${message} You earned 4 local coins.`);
+  }
+
+  function localMoment(message: string, energyDelta: number, healthDelta: number, coins = 2) {
+    updateExtras(
+      {
+        energy: Math.max(0, Math.min(100, extras.energy + energyDelta)),
+        health: Math.max(0, Math.min(100, extras.health + healthDelta)),
+        coins: extras.coins + coins,
+      },
+      message,
+    );
+    setFeedback(`${message} You earned ${coins} local coins.`);
+  }
+
+  function rewardGame(gameName: string, coins: number) {
+    setExtras((current) => ({
+      ...current,
+      coins: current.coins + coins,
+      energy: Math.max(0, current.energy - 3),
+      gamesPlayed: current.gamesPlayed + 1,
+      localJournal: [{ id: `${Date.now()}-${gameName}`, text: `Played ${gameName}`, at: Date.now() }, ...current.localJournal].slice(0, 8),
+    }));
+  }
+
+  function unlock(item: (typeof UNLOCKS)[number]) {
+    if (extras.unlocked.includes(item.id)) {
+      updateExtras({ equipped: extras.equipped === item.id ? null : item.id });
+      return;
+    }
+    if (extras.coins < item.price) {
+      setFeedback(`You need ${item.price - extras.coins} more coins for ${item.name}.`);
+      return;
+    }
+    updateExtras({
+      coins: extras.coins - item.price,
+      unlocked: [...extras.unlocked, item.id],
+      equipped: item.id,
+    }, `Unlocked ${item.name}`);
+    setFeedback(`${item.name} unlocked and equipped.`);
+  }
+
+  return (
+    <div className="activities-page">
+      <div className="page-intro activities-intro">
+        <div>
+          <span className="eyebrow">Home & play</span>
+          <h1>{player.pet.name}’s little world</h1>
+          <p>Move from room to room, care together, and play for free.</p>
+        </div>
+        <div className="coin-pouch" aria-label={`${extras.coins} local coins`}>
+          <span className="coin-mark">P</span>
+          <span><strong>{extras.coins}</strong><small>local coins</small></span>
+        </div>
+      </div>
+
+      <div className="local-notice">
+        <strong>Device-local extras</strong>
+        <span>
+          {mode === 'online'
+            ? 'Rooms use your real online care actions. Energy, Health, coins, games, and style unlocks stay on this device.'
+            : 'Energy, Health, coins, games, and style unlocks are saved in this browser.'}
+        </span>
+      </div>
+
+      <WellnessMeters food={player.pet.hunger} energy={extras.energy} health={extras.health} happiness={player.pet.happiness} />
+
+      <div className="room-tabs" role="tablist" aria-label="Pet rooms">
+        {ROOMS.map((item, index) => (
+          <button key={item.id} type="button" role="tab" aria-selected={room === item.id} className="room-tab" onClick={() => { setRoom(item.id); setFeedback(null); }}>
+            <span className="room-number">0{index + 1}</span>
+            <span><strong>{item.name}</strong><small>{item.detail}</small></span>
+          </button>
+        ))}
+      </div>
+
+      <section className={`room-stage room-${room}`} aria-labelledby="room-heading">
+        <div className="room-ambient" aria-hidden="true"><span /><span /><span /></div>
+        <div className="room-pet">
+          <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={270} accessory={extras.equipped} />
+          <div className="room-speech">{roomSpeech(room, player.pet.name)}</div>
+        </div>
+        <div className="room-panel">
+          <span className="section-kicker">Current room</span>
+          <h2 id="room-heading">{ROOMS.find((item) => item.id === room)?.name}</h2>
+          <p>{roomDescription(room, player.pet.name)}</p>
+          <RoomActions
+            room={room}
+            petName={player.pet.name}
+            onCare={runCare}
+            onLocal={localMoment}
+          />
+          {feedback && <div className="feedback-banner info" role="status">{feedback}</div>}
+        </div>
+      </section>
+
+      <section className="card unlock-card" aria-labelledby="unlock-heading">
+        <div>
+          <span className="eyebrow">Free unlocks</span>
+          <h2 id="unlock-heading">Pet style shelf</h2>
+          <p>Use coins earned from care and games. No purchases or paid currency.</p>
+        </div>
+        <div className="unlock-grid">
+          {UNLOCKS.map((item) => {
+            const owned = extras.unlocked.includes(item.id);
+            const equipped = extras.equipped === item.id;
+            return (
+              <button key={item.id} type="button" className="unlock-item" aria-pressed={equipped} onClick={() => unlock(item)}>
+                <span className={`unlock-preview ${item.id}`} />
+                <span><strong>{item.name}</strong><small>{owned ? (equipped ? 'Equipped' : 'Owned · tap to equip') : `${item.price} coins`}</small></span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <MiniGames petName={player.pet.name} onReward={rewardGame} />
+    </div>
+  );
+}
+
+function roomSpeech(room: RoomId, name: string): string {
+  if (room === 'kitchen') return `What smells so good? ${name} is ready for a bite.`;
+  if (room === 'bathroom') return 'A little brush, then maximum fluff.';
+  if (room === 'clinic') return 'Gentle checkups help me feel my best.';
+  return 'Could you tuck me in for a cozy rest?';
+}
+
+function roomDescription(room: RoomId, name: string): string {
+  if (room === 'kitchen') return `Choose a wholesome favorite for ${name}. Feeding uses Pawpularity’s existing care action and cooldown.`;
+  if (room === 'bathroom') return 'Freshen up with the existing groom action, then admire that polished coat.';
+  if (room === 'clinic') return 'Review every wellness meter and offer supported comfort care.';
+  return 'Rest restores the device-local Energy meter without changing online pet data.';
+}
+
+function RoomActions({
+  room,
+  petName,
+  onCare,
+  onLocal,
+}: {
+  room: RoomId;
+  petName: string;
+  onCare: (action: OwnerActionId, message: string, energy?: number, health?: number) => void;
+  onLocal: (message: string, energy: number, health: number, coins?: number) => void;
+}) {
+  if (room === 'kitchen') {
+    return <div className="room-actions">
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} enjoyed a harvest bowl.`, 4, 2)}><strong>Harvest bowl</strong><small>Food + existing feed rewards</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} crunched a garden snack.`, 2, 1)}><strong>Garden crunch</strong><small>Light and cheerful</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} finished a cozy supper.`, 6, 2)}><strong>Cozy supper</strong><small>Warm evening favorite</small></button>
+    </div>;
+  }
+  if (room === 'bathroom') {
+    return <div className="room-actions">
+      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} had a gentle wash.`, -2, 3)}><strong>Gentle wash</strong><small>Uses the groom action</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} was brushed until silky.`, 0, 2)}><strong>Soft brush</strong><small>Fluff and shine</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} is fresh and polished.`, -1, 3)}><strong>Finishing touch</strong><small>Neat from nose to tail</small></button>
+    </div>;
+  }
+  if (room === 'clinic') {
+    return <div className="room-actions">
+      <button type="button" className="room-action" onClick={() => onCare('pet', `${petName} received calm comfort care.`, 0, 2)}><strong>Comfort care</strong><small>Uses the pet action</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} enjoyed a healthy snack.`, 3, 2)}><strong>Healthy snack</strong><small>Uses the feed action</small></button>
+      <button type="button" className="room-action" onClick={() => onLocal('Completed a local wellness check', 0, 8, 2)}><strong>Wellness check</strong><small>Local Health +8</small></button>
+    </div>;
+  }
+  return <div className="room-actions">
+    <button type="button" className="room-action" onClick={() => onLocal(`${petName} took a power nap`, 24, 2, 2)}><strong>Power nap</strong><small>Energy +24</small></button>
+    <button type="button" className="room-action" onClick={() => onLocal(`${petName} settled in for a deep rest`, 100, 4, 2)}><strong>Deep rest</strong><small>Restore Energy</small></button>
+    <button type="button" className="room-action" onClick={() => onCare('pet', `${petName} got a cozy goodnight cuddle.`, 6, 1)}><strong>Goodnight cuddle</strong><small>Uses the pet action</small></button>
+  </div>;
+}

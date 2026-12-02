@@ -28,6 +28,7 @@ import type {
 } from './game/types';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
 import { AuthScreen } from './screens/AuthScreen';
+import { ActivitiesScreen } from './screens/ActivitiesScreen';
 import { FriendsScreen } from './screens/FriendsScreen';
 import { MyPetScreen } from './screens/MyPetScreen';
 import { OnboardingScreen } from './screens/OnboardingScreen';
@@ -50,6 +51,7 @@ import {
 
 type ScreenView =
   | { name: 'home' }
+  | { name: 'activities' }
   | { name: 'friends' }
   | { name: 'visit'; targetPlayerId: string }
   | { name: 'settings' };
@@ -291,7 +293,7 @@ export function App() {
   }
 
   async function handleOwnerAction(actionId: OwnerActionId) {
-    if (!activePlayer) return;
+    if (!activePlayer) return false;
 
     if (mode === 'online') {
       const def = OWNER_ACTIONS[actionId];
@@ -302,7 +304,7 @@ export function App() {
             type: 'info',
             text: res.reason ?? `${def.label} is resting.`,
           });
-          return;
+          return false;
         }
         const dashboard = await fetchMyDashboard();
         if (dashboard.exists && dashboard.profile) {
@@ -319,13 +321,14 @@ export function App() {
         }
         setNow(Date.now());
         setOwnerFeedback({ type: 'success', text: parts.join(' ') });
+        return true;
       } catch (err) {
         setOwnerFeedback({
           type: 'error',
           text: err instanceof Error ? err.message : 'Care action failed.',
         });
+        return false;
       }
-      return;
     }
 
     const actionNow = Date.now();
@@ -333,7 +336,7 @@ export function App() {
 
     if (!outcome.ok) {
       setOwnerFeedback({ type: 'info', text: outcome.reason ?? 'Action is resting.' });
-      return;
+      return false;
     }
 
     setStore((prev) => ({
@@ -360,6 +363,7 @@ export function App() {
 
     setNow(actionNow);
     setOwnerFeedback({ type: 'success', text: parts.join(' ') });
+    return true;
   }
 
   async function openVisit(targetId: string) {
@@ -635,6 +639,14 @@ export function App() {
                 <button
                   type="button"
                   className="nav-pill"
+                  aria-current={view.name === 'activities' ? 'page' : undefined}
+                  onClick={() => navigateTo({ name: 'activities' })}
+                >
+                  <Icon name="sparkle" /> Rooms &amp; Games
+                </button>
+                <button
+                  type="button"
+                  className="nav-pill"
                   aria-current={
                     view.name === 'friends' || view.name === 'visit' ? 'page' : undefined
                   }
@@ -743,6 +755,13 @@ export function App() {
             onRemoveFriend={handleRemoveFriend}
             onVisitorAction={handleVisitorAction}
           />
+        ) : view.name === 'activities' ? (
+          <ActivitiesScreen
+            player={activePlayer}
+            mode={mode}
+            now={now}
+            onCareAction={handleOwnerAction}
+          />
         ) : (
           <SettingsScreen
             mode={mode}
@@ -775,6 +794,14 @@ export function App() {
             onClick={() => navigateTo({ name: 'home' })}
           >
             <Icon name="home" /> <span>My Pet</span>
+          </button>
+          <button
+            type="button"
+            className="nav-pill"
+            aria-current={view.name === 'activities' ? 'page' : undefined}
+            onClick={() => navigateTo({ name: 'activities' })}
+          >
+            <Icon name="sparkle" /> <span>Explore</span>
           </button>
           <button
             type="button"
