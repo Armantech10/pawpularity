@@ -1,0 +1,200 @@
+import type { PlayerProfile } from './types';
+
+export function createDemoPlayers(now: number = Date.now()): Record<string, PlayerProfile> {
+  const min = 60 * 1000;
+  const hour = 60 * min;
+
+  return {
+    'PAW-3M9B': {
+      id: 'PAW-3M9B',
+      displayName: 'Maya',
+      isPublic: true,
+      isDemo: true,
+      friendIds: ['PAW-8R2T', 'PAW-5V6K'],
+      pet: {
+        name: 'Boba',
+        species: 'cat',
+        hunger: 86,
+        happiness: 91,
+        xp: 128,
+        adoptedAt: now - 6 * 24 * hour,
+        lastUpdatedAt: now - 10 * min,
+        ownerCooldowns: {},
+        visitorCooldowns: {},
+        activityHistory: [
+          {
+            id: 'demo-boba-1',
+            timestamp: now - 25 * min,
+            actorId: 'PAW-8R2T',
+            actorName: 'Leo',
+            isVisitor: true,
+            action: 'visit_pat',
+            summary: 'Leo (PAW-8R2T) gave Boba a friendly headpat',
+            xpDelta: 6,
+          },
+          {
+            id: 'demo-boba-2',
+            timestamp: now - 2 * hour,
+            actorId: 'PAW-3M9B',
+            actorName: 'Maya',
+            isVisitor: false,
+            action: 'play',
+            summary: 'Maya played a lively game with Boba',
+            xpDelta: 16,
+          },
+          {
+            id: 'demo-boba-3',
+            timestamp: now - 5 * hour,
+            actorId: 'PAW-3M9B',
+            actorName: 'Maya',
+            isVisitor: false,
+            action: 'milestone',
+            summary: 'Reached Level 3 and unlocked "Snack Connoisseur" 🍪',
+            xpDelta: 0,
+          },
+        ],
+      },
+    },
+    'PAW-8R2T': {
+      id: 'PAW-8R2T',
+      displayName: 'Leo',
+      isPublic: true,
+      isDemo: true,
+      friendIds: ['PAW-3M9B'],
+      pet: {
+        name: 'Barnaby',
+        species: 'dog',
+        hunger: 68,
+        happiness: 84,
+        xp: 72,
+        adoptedAt: now - 4 * 24 * hour,
+        lastUpdatedAt: now - 20 * min,
+        ownerCooldowns: {},
+        visitorCooldowns: {},
+        activityHistory: [
+          {
+            id: 'demo-barnaby-1',
+            timestamp: now - 40 * min,
+            actorId: 'PAW-5V6K',
+            actorName: 'Sora',
+            isVisitor: true,
+            action: 'visit_treat',
+            summary: 'Sora (PAW-5V6K) left Barnaby a pocket treat',
+            xpDelta: 6,
+          },
+          {
+            id: 'demo-barnaby-2',
+            timestamp: now - 3 * hour,
+            actorId: 'PAW-8R2T',
+            actorName: 'Leo',
+            isVisitor: false,
+            action: 'feed',
+            summary: 'Leo served Barnaby a warm meal',
+            xpDelta: 12,
+          },
+        ],
+      },
+    },
+    'PAW-5V6K': {
+      id: 'PAW-5V6K',
+      displayName: 'Sora',
+      isPublic: true,
+      isDemo: true,
+      friendIds: ['PAW-3M9B'],
+      pet: {
+        name: 'Maple',
+        species: 'fox',
+        hunger: 32,
+        happiness: 72,
+        xp: 205,
+        adoptedAt: now - 9 * 24 * hour,
+        lastUpdatedAt: now - 30 * min,
+        ownerCooldowns: {},
+        visitorCooldowns: {},
+        activityHistory: [
+          {
+            id: 'demo-maple-1',
+            timestamp: now - 1 * hour,
+            actorId: 'PAW-5V6K',
+            actorName: 'Sora',
+            isVisitor: false,
+            action: 'groom',
+            summary: "Sora brushed Maple's coat",
+            xpDelta: 14,
+          },
+          {
+            id: 'demo-maple-2',
+            timestamp: now - 4 * hour,
+            actorId: 'PAW-3M9B',
+            actorName: 'Maya',
+            isVisitor: true,
+            action: 'visit_pat',
+            summary: 'Maya (PAW-3M9B) gave Maple a friendly headpat',
+            xpDelta: 6,
+          },
+        ],
+      },
+    },
+    'PAW-6C4H': {
+      id: 'PAW-6C4H',
+      displayName: 'Nora',
+      isPublic: true,
+      isDemo: true,
+      friendIds: [],
+      pet: {
+        name: 'Clover',
+        species: 'bunny',
+        hunger: 79,
+        happiness: 88,
+        xp: 310,
+        adoptedAt: now - 12 * 24 * hour,
+        lastUpdatedAt: now - 15 * min,
+        ownerCooldowns: {},
+        visitorCooldowns: {},
+        activityHistory: [
+          {
+            id: 'demo-clover-1',
+            timestamp: now - 55 * min,
+            actorId: 'PAW-6C4H',
+            actorName: 'Nora',
+            isVisitor: false,
+            action: 'milestone',
+            summary: 'Reached Level 5 and unlocked "Neighborhood Sweetheart" 🌸',
+            xpDelta: 0,
+          },
+        ],
+      },
+    },
+    'PAW-9X4P': {
+      id: 'PAW-9X4P',
+      displayName: 'Kai',
+      isPublic: false,
+      isDemo: true,
+      friendIds: [],
+      pet: {
+        name: 'Pebble',
+        species: 'cat',
+        hunger: 90,
+        happiness: 85,
+        xp: 48,
+        adoptedAt: now - 3 * 24 * hour,
+        lastUpdatedAt: now - 10 * min,
+        ownerCooldowns: {},
+        visitorCooldowns: {},
+        activityHistory: [],
+      },
+    },
+  };
+}
+
+/**
+ * Starter friends shown by default after onboarding so the app feels alive immediately,
+ * while leaving other demo IDs (like PAW-5V6K, PAW-6C4H, PAW-9X4P) discoverable via lookup.
+ */
+export const STARTER_FRIEND_IDS = ['PAW-3M9B', 'PAW-8R2T'];
+
+export const NEIGHBOR_DIRECTORY_HINTS = [
+  { id: 'PAW-5V6K', label: 'Sora & Maple (Public)' },
+  { id: 'PAW-6C4H', label: 'Nora & Clover (Public)' },
+  { id: 'PAW-9X4P', label: 'Private Neighbor' },
+];
