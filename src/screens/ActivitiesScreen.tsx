@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import kitchenRoom from '../assets/rooms/kitchen.webp';
+import bathroomRoom from '../assets/rooms/bathroom.webp';
+import clinicRoom from '../assets/rooms/clinic.webp';
+import bedroomRoom from '../assets/rooms/bedroom.webp';
 import { MiniGames } from '../components/MiniGames';
 import { PetAvatar } from '../components/PetAvatar';
 import { WellnessMeters } from '../components/WellnessMeters';
@@ -22,6 +26,13 @@ const ROOMS: Array<{ id: RoomId; name: string; detail: string }> = [
   { id: 'bedroom', name: 'Bedroom', detail: 'Quiet naps & soft light' },
 ];
 
+const ROOM_IMAGES: Record<RoomId, string> = {
+  kitchen: kitchenRoom,
+  bathroom: bathroomRoom,
+  clinic: clinicRoom,
+  bedroom: bedroomRoom,
+};
+
 const UNLOCKS = [
   { id: 'coral-scarf', name: 'Coral scarf', price: 18 },
   { id: 'moon-charm', name: 'Moon charm', price: 24 },
@@ -33,6 +44,7 @@ export function ActivitiesScreen({ player, mode, now, onCareAction }: Activities
   const [extras, setExtras] = useState<ActivityExtras>(() => loadActivityExtras(player.id));
   const [feedback, setFeedback] = useState<string | null>(null);
   const mood = getMoodDisplay(player.pet, now).mood;
+  const roomIndex = ROOMS.findIndex((item) => item.id === room);
 
   useEffect(() => {
     setExtras(loadActivityExtras(player.id));
@@ -106,65 +118,75 @@ export function ActivitiesScreen({ player, mode, now, onCareAction }: Activities
     setFeedback(`${item.name} unlocked and equipped.`);
   }
 
+  function moveRoom(direction: -1 | 1) {
+    const nextIndex = (roomIndex + direction + ROOMS.length) % ROOMS.length;
+    setRoom(ROOMS[nextIndex].id);
+    setFeedback(null);
+  }
+
   return (
-    <div className="activities-page">
-      <div className="page-intro activities-intro">
-        <div>
-          <span className="eyebrow">Home & play</span>
-          <h1>{player.pet.name}’s little world</h1>
-          <p>Move from room to room, care together, and play for free.</p>
+    <div className="activities-page immersive-activities">
+      <section
+        className={`immersive-room room-${room}`}
+        aria-labelledby="room-heading"
+        style={{ '--room-image': `url(${ROOM_IMAGES[room]})` } as CSSProperties}
+      >
+        <div className="room-lighting" aria-hidden="true" />
+        <header className="room-topbar">
+          <div className="room-title">
+            <span>{player.pet.name}’s home</span>
+            <h1 id="room-heading">{ROOMS[roomIndex].name}</h1>
+            <small>{ROOMS[roomIndex].detail}</small>
+          </div>
+          <div className="room-topbar-right">
+            <span className="device-save-tag">Device-local extras</span>
+            <div className="coin-pouch" aria-label={`${extras.coins} local coins`}>
+              <span className="coin-mark">P</span>
+              <span><strong>{extras.coins}</strong><small>coins</small></span>
+            </div>
+          </div>
+        </header>
+
+        <div className="scene-hud">
+          <WellnessMeters food={player.pet.hunger} energy={extras.energy} health={extras.health} happiness={player.pet.happiness} />
         </div>
-        <div className="coin-pouch" aria-label={`${extras.coins} local coins`}>
-          <span className="coin-mark">P</span>
-          <span><strong>{extras.coins}</strong><small>local coins</small></span>
-        </div>
-      </div>
 
-      <div className="local-notice">
-        <strong>Device-local extras</strong>
-        <span>
-          {mode === 'online'
-            ? 'Rooms use your real online care actions. Energy, Health, coins, games, and style unlocks stay on this device.'
-            : 'Energy, Health, coins, games, and style unlocks are saved in this browser.'}
-        </span>
-      </div>
-
-      <WellnessMeters food={player.pet.hunger} energy={extras.energy} health={extras.health} happiness={player.pet.happiness} />
-
-      <div className="room-tabs" role="tablist" aria-label="Pet rooms">
-        {ROOMS.map((item, index) => (
-          <button key={item.id} type="button" role="tab" aria-selected={room === item.id} className="room-tab" onClick={() => { setRoom(item.id); setFeedback(null); }}>
-            <span className="room-number">0{index + 1}</span>
-            <span><strong>{item.name}</strong><small>{item.detail}</small></span>
-          </button>
-        ))}
-      </div>
-
-      <section className={`room-stage room-${room}`} aria-labelledby="room-heading">
-        <div className="room-ambient" aria-hidden="true"><span /><span /><span /></div>
-        <div className="room-pet">
-          <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={270} accessory={extras.equipped} />
+        <div className="immersive-pet">
+          <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={390} accessory={extras.equipped} />
           <div className="room-speech">{roomSpeech(room, player.pet.name)}</div>
         </div>
-        <div className="room-panel">
-          <span className="section-kicker">Current room</span>
-          <h2 id="room-heading">{ROOMS.find((item) => item.id === room)?.name}</h2>
-          <p>{roomDescription(room, player.pet.name)}</p>
-          <RoomActions
-            room={room}
-            petName={player.pet.name}
-            onCare={runCare}
-            onLocal={localMoment}
-          />
-          {feedback && <div className="feedback-banner info" role="status">{feedback}</div>}
+
+        <button type="button" className="room-arrow room-arrow-prev" aria-label="Previous room" onClick={() => moveRoom(-1)}>‹</button>
+        <button type="button" className="room-arrow room-arrow-next" aria-label="Next room" onClick={() => moveRoom(1)}>›</button>
+
+        <div className="scene-action-dock">
+          <div className="dock-copy">
+            <strong>{ROOMS[roomIndex].name} time</strong>
+            <span>{roomDescription(room, player.pet.name)}</span>
+          </div>
+          <RoomActions room={room} petName={player.pet.name} onCare={runCare} onLocal={localMoment} />
         </div>
+
+        <div className="room-switcher" role="tablist" aria-label="Pet rooms">
+          {ROOMS.map((item) => (
+            <button key={item.id} type="button" role="tab" aria-label={item.name} aria-selected={room === item.id} onClick={() => { setRoom(item.id); setFeedback(null); }}>
+              <span />
+            </button>
+          ))}
+        </div>
+        {feedback && <div className="scene-feedback" role="status">{feedback}</div>}
       </section>
 
-      <section className="card unlock-card" aria-labelledby="unlock-heading">
+      <div className="play-local-note">
+        <strong>{mode === 'online' ? 'Online care + local play' : 'Saved on this device'}</strong>
+        <span>{mode === 'online' ? 'Care uses your online pet. Energy, Health, coins, games, and styles remain on this device.' : 'Energy, Health, coins, games, and styles are kept in this browser.'}</span>
+      </div>
+
+      <section className="style-closet" aria-labelledby="unlock-heading">
         <div>
           <span className="eyebrow">Free unlocks</span>
-          <h2 id="unlock-heading">Pet style shelf</h2>
-          <p>Use coins earned from care and games. No purchases or paid currency.</p>
+          <h2 id="unlock-heading">Style closet</h2>
+          <p>Earned through care and play. Always free.</p>
         </div>
         <div className="unlock-grid">
           {UNLOCKS.map((item) => {

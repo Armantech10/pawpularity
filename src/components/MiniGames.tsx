@@ -6,60 +6,93 @@ interface MiniGamesProps {
 }
 
 const GAMES = [
-  { id: 'dodge', name: 'Path Dash', description: 'Pick a clear lane and dodge the garden blocks.' },
-  { id: 'merge', name: 'Treat Merge', description: 'Match equal treats to grow a bigger snack.' },
-  { id: 'memory', name: 'Find My Friend', description: 'Remember which cushion your pet hides behind.' },
-  { id: 'word', name: 'Cozy Words', description: 'Unscramble a pet-care word.' },
-  { id: 'slide', name: 'Picture Slide', description: 'Slide the tiles back into order.' },
-  { id: 'tiles', name: 'Pair & Paws', description: 'Turn over tiles and find every matching pair.' },
-  { id: 'colors', name: 'Color Tidy', description: 'Sort each toy into its matching color basket.' },
+  { id: 'dodge', name: 'Path Dash', description: 'Pick a clear lane and dodge the garden blocks.', reward: 8 },
+  { id: 'merge', name: 'Treat Merge', description: 'Match equal treats to grow a bigger snack.', reward: 10 },
+  { id: 'memory', name: 'Find My Friend', description: 'Remember which cushion your pet hides behind.', reward: 8 },
+  { id: 'word', name: 'Cozy Words', description: 'Unscramble a pet-care word.', reward: 8 },
+  { id: 'slide', name: 'Picture Slide', description: 'Slide the tiles back into order.', reward: 12 },
+  { id: 'tiles', name: 'Pair & Paws', description: 'Turn over tiles and find every matching pair.', reward: 12 },
+  { id: 'colors', name: 'Color Tidy', description: 'Sort each toy into its matching color basket.', reward: 8 },
 ] as const;
 
 type GameId = (typeof GAMES)[number]['id'];
 
 export function MiniGames({ petName, onReward }: MiniGamesProps) {
-  const [selected, setSelected] = useState<GameId>('dodge');
-  const game = GAMES.find((item) => item.id === selected)!;
+  const [selected, setSelected] = useState<GameId | null>(null);
+  const [paused, setPaused] = useState(false);
+  const [sessionKey, setSessionKey] = useState(0);
+  const game = GAMES.find((item) => item.id === selected);
+
+  if (!game || !selected) {
+    return (
+      <section className="games-lobby" aria-labelledby="games-heading">
+        <div className="games-lobby-heading">
+          <div>
+            <span className="eyebrow">Game garden</span>
+            <h2 id="games-heading">Choose an adventure</h2>
+            <p>Seven free games, made for quick play with {petName}. Progress and rewards stay on this device.</p>
+          </div>
+          <span className="local-chip">Device-local rewards</span>
+        </div>
+        <div className="game-marquee" aria-hidden="true">
+          <span className="marquee-ball" />
+          <span className="marquee-star" />
+          <span className="marquee-path" />
+        </div>
+        <div className="game-picker">
+          {GAMES.map((item, index) => (
+            <button key={item.id} type="button" className={`game-pick game-pick-${item.id}`} onClick={() => { setSelected(item.id); setPaused(false); }}>
+              <span className="game-pick-art"><span /></span>
+              <span className="game-pick-number">{String(index + 1).padStart(2, '0')}</span>
+              <strong>{item.name}</strong>
+              <small>{item.description}</small>
+              <span className="game-pick-reward">+{item.reward} coins</span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
 
   return (
-    <section className="games-section" aria-labelledby="games-heading">
-      <div className="games-heading">
-        <div>
-          <span className="eyebrow">Play together</span>
-          <h2 id="games-heading">Pocket games</h2>
-          <p>Every game is free. Finish a round to earn coins for local unlocks.</p>
+    <section className={`game-play-screen game-theme-${selected}`} aria-labelledby="active-game-heading">
+      <header className="game-play-header">
+        <button type="button" className="game-circle-btn" onClick={() => setSelected(null)} aria-label="Back to game garden">←</button>
+        <div className="game-title-lockup">
+          <span>Now playing</span>
+          <h2 id="active-game-heading">{game.name}</h2>
         </div>
-        <span className="local-chip">Saved on this device</span>
-      </div>
-      <div className="game-tabs" role="tablist" aria-label="Choose a game">
-        {GAMES.map((item, index) => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={selected === item.id}
-            className="game-tab"
-            onClick={() => setSelected(item.id)}
-          >
-            <span>{String(index + 1).padStart(2, '0')}</span>
-            {item.name}
-          </button>
-        ))}
-      </div>
-      <div className="game-console">
-        <div className="game-console-copy">
-          <span className="section-kicker">Now playing</span>
-          <h3>{game.name}</h3>
-          <p>{game.description}</p>
+        <div className="game-header-actions">
+          <span className="game-reward-pill">Reward +{game.reward}</span>
+          <button type="button" className="game-circle-btn" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? '▶' : 'Ⅱ'}</button>
+          <button type="button" className="game-circle-btn" onClick={() => { setSessionKey((value) => value + 1); setPaused(false); }} aria-label="Restart game">↻</button>
         </div>
-        <div className="game-board" key={selected}>
-          {selected === 'dodge' && <DodgeGame onWin={() => onReward(game.name, 8)} />}
-          {selected === 'merge' && <MergeGame onWin={() => onReward(game.name, 10)} />}
-          {selected === 'memory' && <FindGame petName={petName} onWin={() => onReward(game.name, 8)} />}
-          {selected === 'word' && <WordGame onWin={() => onReward(game.name, 8)} />}
-          {selected === 'slide' && <SlideGame onWin={() => onReward(game.name, 12)} />}
-          {selected === 'tiles' && <TileGame onWin={() => onReward(game.name, 12)} />}
-          {selected === 'colors' && <ColorGame onWin={() => onReward(game.name, 8)} />}
+      </header>
+      <div className="game-objective">
+        <span>Objective</span>
+        <strong>{game.description}</strong>
+      </div>
+      <div className="game-world">
+        <div className="game-world-decor" aria-hidden="true"><span /><span /><span /></div>
+        <div className="game-board" key={`${selected}-${sessionKey}`}>
+          {selected === 'dodge' && <DodgeGame onWin={() => onReward(game.name, game.reward)} />}
+          {selected === 'merge' && <MergeGame onWin={() => onReward(game.name, game.reward)} />}
+          {selected === 'memory' && <FindGame petName={petName} onWin={() => onReward(game.name, game.reward)} />}
+          {selected === 'word' && <WordGame onWin={() => onReward(game.name, game.reward)} />}
+          {selected === 'slide' && <SlideGame onWin={() => onReward(game.name, game.reward)} />}
+          {selected === 'tiles' && <TileGame onWin={() => onReward(game.name, game.reward)} />}
+          {selected === 'colors' && <ColorGame onWin={() => onReward(game.name, game.reward)} />}
+        </div>
+        {paused && (
+          <div className="game-pause">
+            <strong>Taking a breather</strong>
+            <span>Your round is waiting right here.</span>
+            <button type="button" className="btn btn-primary" onClick={() => setPaused(false)}>Resume</button>
+          </div>
+        )}
+        <div className="game-pet-corner" aria-hidden="true">
+          <span>{petName.slice(0, 1).toUpperCase()}</span>
+          <small>{petName} is cheering</small>
         </div>
       </div>
     </section>
@@ -95,7 +128,14 @@ function DodgeGame({ onWin }: { onWin: () => void }) {
   }
   if (done) return <WinMessage onAgain={() => { setScore(0); setDone(false); }} />;
   return (
-    <div>
+    <div
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === '1' || event.key === 'ArrowLeft') choose(0);
+        if (event.key === '2' || event.key === 'ArrowDown') choose(1);
+        if (event.key === '3' || event.key === 'ArrowRight') choose(2);
+      }}
+    >
       <div className="game-score">Safe steps: {score} / 3</div>
       <div className="lane-grid">
         {[0, 1, 2].map((lane) => (
@@ -105,7 +145,7 @@ function DodgeGame({ onWin }: { onWin: () => void }) {
           </button>
         ))}
       </div>
-      <p className="game-hint">Avoid the lane with the coral block.</p>
+      <p className="game-hint">Avoid the coral block. Use the lane buttons, number keys, or arrow keys.</p>
     </div>
   );
 }
