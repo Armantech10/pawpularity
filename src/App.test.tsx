@@ -12,7 +12,7 @@ describe('Pawpularity App flows', () => {
     render(<App />);
 
     // Onboarding screen
-    expect(screen.getByRole('heading', { name: /adopt your own cozy companion/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /a cozy little world for your new best friend/i })).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText(/your display name/i), { target: { value: 'Alex' } });
     fireEvent.click(screen.getByRole('button', { name: /pip fox/i }));

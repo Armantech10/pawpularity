@@ -642,7 +642,7 @@ export function App() {
                   aria-current={view.name === 'activities' ? 'page' : undefined}
                   onClick={() => navigateTo({ name: 'activities' })}
                 >
-                  <Icon name="sparkle" /> Rooms &amp; Games
+                  <Icon name="rooms" /> Rooms &amp; Games
                 </button>
                 <button
                   type="button"
@@ -801,7 +801,7 @@ export function App() {
             aria-current={view.name === 'activities' ? 'page' : undefined}
             onClick={() => navigateTo({ name: 'activities' })}
           >
-            <Icon name="sparkle" /> <span>Explore</span>
+            <Icon name="rooms" /> <span>Explore</span>
           </button>
           <button
             type="button"

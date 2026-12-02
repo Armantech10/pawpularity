@@ -3,6 +3,7 @@ import kitchenRoom from '../assets/rooms/kitchen.webp';
 import bathroomRoom from '../assets/rooms/bathroom.webp';
 import clinicRoom from '../assets/rooms/clinic.webp';
 import bedroomRoom from '../assets/rooms/bedroom.webp';
+import { Icon } from '../components/Icon';
 import { MiniGames } from '../components/MiniGames';
 import { PetAvatar } from '../components/PetAvatar';
 import { WellnessMeters } from '../components/WellnessMeters';
@@ -152,30 +153,34 @@ export function ActivitiesScreen({ player, mode, now, onCareAction }: Activities
           </div>
         </header>
 
-        <div className="immersive-pet">
-          <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={330} accessory={extras.equipped} />
-          <div className="room-speech">{roomSpeech(room, player.pet.name)}</div>
-        </div>
-
-        <button type="button" className="room-arrow room-arrow-prev" aria-label="Previous room" onClick={() => moveRoom(-1)}>‹</button>
-        <button type="button" className="room-arrow room-arrow-next" aria-label="Next room" onClick={() => moveRoom(1)}>›</button>
-
-        <div className="scene-action-dock">
-          <div className="dock-copy">
-            <strong>{ROOMS[roomIndex].name} time</strong>
-            <span>{roomDescription(room, player.pet.name)}</span>
+        <div className="scene-content-layout">
+          <div className="scene-pet-area">
+            <div className="room-stage-nav">
+              <button type="button" className="room-arrow room-arrow-prev" aria-label="Previous room" onClick={() => moveRoom(-1)}><Icon name="chevron-left" /></button>
+              <div className="immersive-pet">
+                <PetAvatar species={player.pet.species} mood={mood} name={player.pet.name} size={330} accessory={extras.equipped} />
+                <div className="room-speech">{roomSpeech(room, player.pet.name)}</div>
+              </div>
+              <button type="button" className="room-arrow room-arrow-next" aria-label="Next room" onClick={() => moveRoom(1)}><Icon name="chevron-right" /></button>
+            </div>
+            <div className="room-switcher" role="tablist" aria-label="Pet rooms">
+              {ROOMS.map((item) => (
+                <button key={item.id} type="button" role="tab" aria-label={item.name} aria-selected={room === item.id} onClick={() => { setRoom(item.id); setFeedback(null); }}>
+                  <span />
+                </button>
+              ))}
+            </div>
+            {feedback && <div className="scene-feedback" role="status">{feedback}</div>}
           </div>
-          <RoomActions room={room} petName={player.pet.name} onCare={runCare} onLocal={localMoment} />
-        </div>
 
-        <div className="room-switcher" role="tablist" aria-label="Pet rooms">
-          {ROOMS.map((item) => (
-            <button key={item.id} type="button" role="tab" aria-label={item.name} aria-selected={room === item.id} onClick={() => { setRoom(item.id); setFeedback(null); }}>
-              <span />
-            </button>
-          ))}
+          <div className="scene-action-dock">
+            <div className="dock-copy">
+              <strong>{ROOMS[roomIndex].name} time</strong>
+              <span>{roomDescription(room, player.pet.name)}</span>
+            </div>
+            <RoomActions room={room} petName={player.pet.name} onCare={runCare} onLocal={localMoment} />
+          </div>
         </div>
-        {feedback && <div className="scene-feedback" role="status">{feedback}</div>}
       </section>
 
       <div className="play-local-note">
@@ -235,28 +240,28 @@ function RoomActions({
 }) {
   if (room === 'kitchen') {
     return <div className="room-actions">
-      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} enjoyed a harvest bowl.`, 4, 2)}><strong>Harvest bowl</strong><small>Food + existing feed rewards</small></button>
-      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} crunched a garden snack.`, 2, 1)}><strong>Garden crunch</strong><small>Light and cheerful</small></button>
-      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} finished a cozy supper.`, 6, 2)}><strong>Cozy supper</strong><small>Warm evening favorite</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} enjoyed a harvest bowl.`, 4, 2)}><span className="room-action-icon"><Icon name="bowl" /></span><span><strong>Harvest bowl</strong><small>Food + existing feed rewards</small></span></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} crunched a garden snack.`, 2, 1)}><span className="room-action-icon"><Icon name="bowl" /></span><span><strong>Garden crunch</strong><small>Light and cheerful</small></span></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} finished a cozy supper.`, 6, 2)}><span className="room-action-icon"><Icon name="bowl" /></span><span><strong>Cozy supper</strong><small>Warm evening favorite</small></span></button>
     </div>;
   }
   if (room === 'bathroom') {
     return <div className="room-actions">
-      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} had a gentle wash.`, -2, 3)}><strong>Gentle wash</strong><small>Uses the groom action</small></button>
-      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} was brushed until silky.`, 0, 2)}><strong>Soft brush</strong><small>Fluff and shine</small></button>
-      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} is fresh and polished.`, -1, 3)}><strong>Finishing touch</strong><small>Neat from nose to tail</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} had a gentle wash.`, -2, 3)}><span className="room-action-icon"><Icon name="brush" /></span><span><strong>Gentle wash</strong><small>Uses the groom action</small></span></button>
+      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} was brushed until silky.`, 0, 2)}><span className="room-action-icon"><Icon name="brush" /></span><span><strong>Soft brush</strong><small>Fluff and shine</small></span></button>
+      <button type="button" className="room-action" onClick={() => onCare('groom', `${petName} is fresh and polished.`, -1, 3)}><span className="room-action-icon"><Icon name="brush" /></span><span><strong>Finishing touch</strong><small>Neat from nose to tail</small></span></button>
     </div>;
   }
   if (room === 'clinic') {
     return <div className="room-actions">
-      <button type="button" className="room-action" onClick={() => onCare('pet', `${petName} received calm comfort care.`, 0, 2)}><strong>Comfort care</strong><small>Uses the pet action</small></button>
-      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} enjoyed a healthy snack.`, 3, 2)}><strong>Healthy snack</strong><small>Uses the feed action</small></button>
-      <button type="button" className="room-action" onClick={() => onLocal('Completed a local wellness check', 0, 8, 2)}><strong>Wellness check</strong><small>Local Health +8</small></button>
+      <button type="button" className="room-action" onClick={() => onCare('pet', `${petName} received calm comfort care.`, 0, 2)}><span className="room-action-icon"><Icon name="heart" /></span><span><strong>Comfort care</strong><small>Uses the pet action</small></span></button>
+      <button type="button" className="room-action" onClick={() => onCare('feed', `${petName} enjoyed a healthy snack.`, 3, 2)}><span className="room-action-icon"><Icon name="bowl" /></span><span><strong>Healthy snack</strong><small>Uses the feed action</small></span></button>
+      <button type="button" className="room-action" onClick={() => onLocal('Completed a local wellness check', 0, 8, 2)}><span className="room-action-icon"><Icon name="health" /></span><span><strong>Wellness check</strong><small>Local Health +8</small></span></button>
     </div>;
   }
   return <div className="room-actions">
-    <button type="button" className="room-action" onClick={() => onLocal(`${petName} took a power nap`, 24, 2, 2)}><strong>Power nap</strong><small>Energy +24</small></button>
-    <button type="button" className="room-action" onClick={() => onLocal(`${petName} settled in for a deep rest`, 100, 4, 2)}><strong>Deep rest</strong><small>Restore Energy</small></button>
-    <button type="button" className="room-action" onClick={() => onCare('pet', `${petName} got a cozy goodnight cuddle.`, 6, 1)}><strong>Goodnight cuddle</strong><small>Uses the pet action</small></button>
+    <button type="button" className="room-action" onClick={() => onLocal(`${petName} took a power nap`, 24, 2, 2)}><span className="room-action-icon"><Icon name="sleep" /></span><span><strong>Power nap</strong><small>Energy +24</small></span></button>
+    <button type="button" className="room-action" onClick={() => onLocal(`${petName} settled in for a deep rest`, 100, 4, 2)}><span className="room-action-icon"><Icon name="sleep" /></span><span><strong>Deep rest</strong><small>Restore Energy</small></span></button>
+    <button type="button" className="room-action" onClick={() => onCare('pet', `${petName} got a cozy goodnight cuddle.`, 6, 1)}><span className="room-action-icon"><Icon name="heart" /></span><span><strong>Goodnight cuddle</strong><small>Uses the pet action</small></span></button>
   </div>;
 }
