@@ -7,15 +7,18 @@ interface ActivityFeedProps {
   now: number;
 }
 
-const ACTION_ICONS: Record<ActivityEntry['action'], string> = {
-  feed: '🥣',
-  pet: '🫶',
-  play: '🧶',
-  groom: '🪮',
-  visit_pat: '👋',
-  visit_treat: '🦴',
-  adopt: '🏡',
-  milestone: '🏆',
+const ACTION_ICONS: Record<
+  ActivityEntry['action'],
+  'bowl' | 'heart' | 'ball' | 'brush' | 'home' | 'trophy'
+> = {
+  feed: 'bowl',
+  pet: 'heart',
+  play: 'ball',
+  groom: 'brush',
+  visit_pat: 'heart',
+  visit_treat: 'bowl',
+  adopt: 'home',
+  milestone: 'trophy',
 };
 
 function formatRelativeTime(timestamp: number, now: number): string {
@@ -47,7 +50,7 @@ export function ActivityFeed({ entries, petName, now }: ActivityFeedProps) {
           {entries.slice(0, 12).map((entry) => (
             <li key={entry.id} className="activity-item">
               <span className="activity-icon" aria-hidden="true">
-                {ACTION_ICONS[entry.action]}
+                <Icon name={ACTION_ICONS[entry.action]} size={16} />
               </span>
               <div className="activity-body">
                 <p className="activity-summary">{entry.summary}</p>

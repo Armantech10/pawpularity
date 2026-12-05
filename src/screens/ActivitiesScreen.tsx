@@ -208,7 +208,7 @@ export function ActivitiesScreen({ player, mode, now, onCareAction }: Activities
         </div>
       </section>
 
-      <MiniGames petName={player.pet.name} onReward={rewardGame} />
+      <MiniGames petName={player.pet.name} species={player.pet.species} onReward={rewardGame} />
     </div>
   );
 }

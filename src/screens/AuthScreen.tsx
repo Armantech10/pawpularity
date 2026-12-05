@@ -70,17 +70,7 @@ export function AuthScreen({ localCandidate, onUseLocalDemo }: AuthScreenProps) 
       </aside>
       <section className="card" aria-labelledby="auth-heading">
         <div style={{ textAlign: 'center', marginBottom: '18px' }}>
-          <span
-            style={{
-              display: 'inline-block',
-              padding: '5px 12px',
-              borderRadius: '999px',
-              background: 'var(--coral-soft)',
-              color: '#a83c23',
-              fontWeight: 800,
-              fontSize: '0.84rem',
-            }}
-          >
+          <span className="eyebrow">
             Pawpularity Online
           </span>
           <h1 id="auth-heading" style={{ margin: '10px 0 6px', fontSize: '1.75rem', fontWeight: 800 }}>
@@ -94,18 +84,13 @@ export function AuthScreen({ localCandidate, onUseLocalDemo }: AuthScreenProps) 
         <div
           role="tablist"
           aria-label="Account mode"
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '8px',
-            marginBottom: '18px',
-          }}
+          className="auth-tabs"
         >
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'signin'}
-            className={`btn ${tab === 'signin' ? 'btn-primary' : 'btn-secondary'}`}
+            className="auth-tab"
             onClick={() => {
               setTab('signin');
               setError(null);
@@ -117,7 +102,7 @@ export function AuthScreen({ localCandidate, onUseLocalDemo }: AuthScreenProps) 
             type="button"
             role="tab"
             aria-selected={tab === 'signup'}
-            className={`btn ${tab === 'signup' ? 'btn-primary' : 'btn-secondary'}`}
+            className="auth-tab"
             onClick={() => {
               setTab('signup');
               setError(null);

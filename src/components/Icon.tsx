@@ -18,6 +18,10 @@ interface IconProps {
     | 'health'
     | 'sleep'
     | 'refresh'
+    | 'lock'
+    | 'logout'
+    | 'play'
+    | 'pause'
     | 'chevron-left'
     | 'chevron-right';
   size?: number;
@@ -40,6 +44,10 @@ const paths: Record<IconProps['name'], ReactNode> = {
   health: <><path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11Z" /><path d="M8 12h2.5l1.2-2.5 1.7 5 1.1-2.5H17" /></>,
   sleep: <><path d="M5 7h6l-6 6h6M14 4h5l-5 5h5" /><path d="M7 18h10" /></>,
   refresh: <><path d="M20 7v5h-5" /><path d="M18.2 15.5A8 8 0 1 1 19.6 9" /></>,
+  lock: <><rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></>,
+  logout: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></>,
+  play: <path d="m7 5 11 7-11 7V5Z" />,
+  pause: <><rect x="7" y="5" width="3.5" height="14" rx="1" /><rect x="13.5" y="5" width="3.5" height="14" rx="1" /></>,
   'chevron-left': <path d="m15 18-6-6 6-6" />,
   'chevron-right': <path d="m9 18 6-6-6-6" />,
 };

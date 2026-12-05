@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import type { PetSpecies } from '../game/types';
+import { Icon } from './Icon';
+import { PetAvatar } from './PetAvatar';
 
 interface MiniGamesProps {
   petName: string;
+  species?: PetSpecies;
   onReward: (gameName: string, coins: number) => void;
 }
 
@@ -17,7 +21,7 @@ const GAMES = [
 
 type GameId = (typeof GAMES)[number]['id'];
 
-export function MiniGames({ petName, onReward }: MiniGamesProps) {
+export function MiniGames({ petName, species = 'cat', onReward }: MiniGamesProps) {
   const [selected, setSelected] = useState<GameId | null>(null);
   const [paused, setPaused] = useState(false);
   const [sessionKey, setSessionKey] = useState(0);
@@ -57,23 +61,29 @@ export function MiniGames({ petName, onReward }: MiniGamesProps) {
   return (
     <section className={`game-play-screen game-theme-${selected}`} aria-labelledby="active-game-heading">
       <header className="game-play-header">
-        <button type="button" className="game-circle-btn" onClick={() => setSelected(null)} aria-label="Back to game garden">←</button>
+        <button type="button" className="game-circle-btn" onClick={() => setSelected(null)} aria-label="Back to game garden">
+          <Icon name="chevron-left" size={18} />
+        </button>
         <div className="game-title-lockup">
           <span>Now playing</span>
           <h2 id="active-game-heading">{game.name}</h2>
         </div>
         <div className="game-header-actions">
-          <span className="game-reward-pill">Reward +{game.reward}</span>
-          <button type="button" className="game-circle-btn" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? '▶' : 'Ⅱ'}</button>
-          <button type="button" className="game-circle-btn" onClick={() => { setSessionKey((value) => value + 1); setPaused(false); }} aria-label="Restart game">↻</button>
+          <span className="game-reward-pill">+{game.reward} coins</span>
+          <button type="button" className="game-circle-btn" onClick={() => setPaused((value) => !value)} aria-label={paused ? 'Resume game' : 'Pause game'}>
+            <Icon name={paused ? 'play' : 'pause'} size={16} />
+          </button>
+          <button type="button" className="game-circle-btn" onClick={() => { setSessionKey((value) => value + 1); setPaused(false); }} aria-label="Restart game">
+            <Icon name="refresh" size={16} />
+          </button>
         </div>
       </header>
-      <div className="game-objective">
-        <span>Objective</span>
-        <strong>{game.description}</strong>
-      </div>
       <div className="game-world">
         <div className="game-world-decor" aria-hidden="true"><span /><span /><span /></div>
+        <div className="game-objective">
+          <span>Objective</span>
+          <strong>{game.description}</strong>
+        </div>
         <div className="game-board" key={`${selected}-${sessionKey}`}>
           {selected === 'dodge' && <DodgeGame onWin={() => onReward(game.name, game.reward)} />}
           {selected === 'merge' && <MergeGame onWin={() => onReward(game.name, game.reward)} />}
@@ -90,8 +100,10 @@ export function MiniGames({ petName, onReward }: MiniGamesProps) {
             <button type="button" className="btn btn-primary" onClick={() => setPaused(false)}>Resume</button>
           </div>
         )}
-        <div className="game-pet-corner" aria-hidden="true">
-          <span>{petName.slice(0, 1).toUpperCase()}</span>
+        <div className="game-pet-corner">
+          <span className="game-pet-avatar" aria-hidden="true">
+            <PetAvatar species={species} mood="happy" name={petName} size={40} />
+          </span>
           <small>{petName} is cheering</small>
         </div>
       </div>

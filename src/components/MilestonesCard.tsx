@@ -41,7 +41,7 @@ export function MilestonesCard({ xp, petName }: MilestonesCardProps) {
         </div>
       ) : (
         <div className="milestone-next">
-          <strong>👑 All Milestones Unlocked!</strong>
+          <strong>All milestones unlocked</strong>
           <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
             {petName} has reached every cozy milestone!
           </p>
@@ -57,9 +57,11 @@ export function MilestonesCard({ xp, petName }: MilestonesCardProps) {
               className={`milestone-chip${isUnlocked ? '' : ' locked'}`}
               title={`${milestone.title} (Level ${milestone.levelRequired}): ${milestone.description}`}
             >
-              <span>{milestone.badge}</span>
+              <span className="milestone-badge-icon" aria-hidden="true">
+                <Icon name={isUnlocked ? 'trophy' : 'sparkle'} size={13} />
+              </span>
               <span>{milestone.title}</span>
-              <span style={{ color: 'var(--text-muted)', fontSize: '0.76rem' }}>
+              <span className="milestone-level-tag">
                 Lv {milestone.levelRequired}
               </span>
             </span>

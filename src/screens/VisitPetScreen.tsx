@@ -1,4 +1,5 @@
 import { ActivityFeed } from '../components/ActivityFeed';
+import { Icon } from '../components/Icon';
 import { MilestonesCard } from '../components/MilestonesCard';
 import { PetStageCard } from '../components/PetStageCard';
 import { PlayerIdBadge } from '../components/PlayerIdBadge';
@@ -52,8 +53,8 @@ export function VisitPetScreen({
     const shownId = privatePlayerId ?? targetPlayer?.id ?? '';
     return (
       <section className="card" style={{ maxWidth: '580px', margin: '0 auto', textAlign: 'center' }}>
-        <div style={{ fontSize: '2.4rem', marginBottom: '6px' }} aria-hidden="true">
-          🔒
+        <div className="private-lock-badge" aria-hidden="true">
+          <Icon name="lock" size={24} />
         </div>
         <h1 style={{ margin: '0 0 8px', fontSize: '1.45rem' }}>
           This pet garden is private
@@ -68,7 +69,7 @@ export function VisitPetScreen({
           )}
         </p>
         <button type="button" className="btn btn-primary" onClick={onBack}>
-          ← Back to Friends
+          <Icon name="chevron-left" size={16} /> Back to Friends
         </button>
       </section>
     );
@@ -108,7 +109,7 @@ export function VisitPetScreen({
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onBack}>
-            ← Back to Friends
+            <Icon name="chevron-left" size={16} /> Back to Friends
           </button>
           <span style={{ fontWeight: 700, color: 'var(--text-secondary)' }}>
             Visiting <strong>{targetPlayer.displayName}</strong>
@@ -167,7 +168,9 @@ export function VisitPetScreen({
                   >
                     <div className="action-tile-top">
                       <span className="action-title">
-                        <span aria-hidden="true">{def.icon}</span>
+                        <span className="action-symbol" aria-hidden="true">
+                          <Icon name={actionId === 'visit_pat' ? 'heart' : 'bowl'} size={17} />
+                        </span>
                         <span>{def.label}</span>
                       </span>
                       {onCooldown ? (

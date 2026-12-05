@@ -1,14 +1,22 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
-import { App } from './App';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY } from './game/storage';
 
 describe('Pawpularity App flows', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    vi.resetModules();
+    vi.stubEnv('VITE_SUPABASE_URL', '');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', '');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
   });
 
   it('completes onboarding, performs care actions, visits friends, and saves settings', async () => {
+    const { App } = await import('./App');
     render(<App />);
 
     // Onboarding screen

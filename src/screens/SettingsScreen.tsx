@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Icon } from '../components/Icon';
 import type { PlayerProfile } from '../game/types';
 
 interface SettingsScreenProps {
@@ -36,6 +37,9 @@ export function SettingsScreen({
   const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -65,6 +69,19 @@ export function SettingsScreen({
     }
   }
 
+  async function handleConfirmLogout() {
+    if (!onSignOut) return;
+    setLoggingOut(true);
+    setLogoutError(null);
+    try {
+      await onSignOut();
+    } catch (err) {
+      setLogoutError(err instanceof Error ? err.message : 'Unable to log out right now.');
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
   return (
     <div className="settings-layout stack-col">
       <div className="page-intro">
@@ -88,13 +105,13 @@ export function SettingsScreen({
         </div>
       </section>
       <section className="card" aria-labelledby="settings-heading">
-        <h1
+        <h2
           id="settings-heading"
           className="section-heading"
           style={{ fontSize: '1.35rem', marginBottom: '18px' }}
         >
           Profile &amp; pet
-        </h1>
+        </h2>
 
         <form onSubmit={handleSubmit} className="stack-col" noValidate>
           <div className="field-group">
@@ -179,13 +196,57 @@ export function SettingsScreen({
           </h2>
           <p style={{ margin: '8px 0 14px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
             Signed in as <strong>{userEmail ?? 'authenticated player'}</strong>. Your pet, friends,
-            cooldowns, and activity history are saved to Supabase. Your email is private and never
-            shared with other players.
+            cooldowns, and activity history are saved online. Your email is private and never shared
+            with other players.
           </p>
+
+          {logoutError && (
+            <div className="feedback-banner error" role="alert" style={{ marginBottom: '12px' }}>
+              <span>{logoutError}</span>
+            </div>
+          )}
+
           {onSignOut && (
-            <button type="button" className="btn btn-secondary btn-sm" onClick={() => void onSignOut()}>
-              Sign Out
-            </button>
+            !confirmLogout ? (
+              <div className="account-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary logout-btn"
+                  onClick={() => {
+                    setLogoutError(null);
+                    setConfirmLogout(true);
+                  }}
+                >
+                  <Icon name="logout" size={17} />
+                  <span>Log out</span>
+                </button>
+              </div>
+            ) : (
+              <div className="card-soft logout-confirm" role="region" aria-label="Confirm log out">
+                <p className="logout-confirm-text">
+                  Log out of your account? Your pet and saved data will be preserved so you can sign
+                  back in anytime.
+                </p>
+                <div className="logout-confirm-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={loggingOut}
+                    onClick={() => void handleConfirmLogout()}
+                  >
+                    {loggingOut ? 'Logging out...' : 'Yes, log out'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={loggingOut}
+                    onClick={() => setConfirmLogout(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )
           )}
         </section>
       ) : (
@@ -201,7 +262,7 @@ export function SettingsScreen({
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
             {isSupabaseConfigured && onSwitchToOnline && (
-              <button type="button" className="btn btn-primary btn-sm" onClick={onSwitchToOnline}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={onSwitchToOnline}>
                 Sign In / Create Online Account
               </button>
             )}

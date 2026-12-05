@@ -585,7 +585,12 @@ export function App() {
   }
 
   async function handleSignOut() {
-    await signOutOnline();
+    const { error } = await signOutOnline();
+    if (error) {
+      throw new Error(error.message);
+    }
+    setSession(null);
+    setUseLocalDemo(false);
     setOnlinePlayer(null);
     setOnlineFriends([]);
     setOwnerFeedback(null);

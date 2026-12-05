@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Icon } from '../components/Icon';
 import { PetAvatar } from '../components/PetAvatar';
 import { NEIGHBOR_DIRECTORY_HINTS } from '../game/demoData';
 import { isValidPlayerIdFormat, normalizePlayerId } from '../game/id';
@@ -141,9 +142,9 @@ export function FriendsScreen({
         <p>Find familiar faces and make a companion’s day.</p>
       </div>
       <section className="card" aria-labelledby="lookup-heading">
-        <h1 id="lookup-heading" className="section-heading" style={{ fontSize: '1.35rem' }}>
-          Find a player by ID
-        </h1>
+        <h2 id="lookup-heading" className="section-heading" style={{ fontSize: '1.35rem' }}>
+          <Icon name="search" size={18} /> Find a player by ID
+        </h2>
         <p style={{ margin: '6px 0 14px', color: 'var(--text-secondary)', fontSize: '0.94rem' }}>
           {mode === 'online'
             ? 'Enter any player’s PAW-XXXX ID to add them and visit their public pet profile.'
@@ -215,9 +216,12 @@ export function FriendsScreen({
 
         {lookupResult.kind === 'private' && (
           <div className="feedback-banner info" role="status">
-            <span>
-              🔒 {lookupResult.displayName ? `${lookupResult.displayName} (` : 'Player ('}
-              <code>{lookupResult.playerId}</code>) has a private profile — visits are turned off.
+            <span className="banner-with-icon">
+              <Icon name="lock" size={16} />
+              <span>
+                {lookupResult.displayName ? `${lookupResult.displayName} (` : 'Player ('}
+                <code>{lookupResult.playerId}</code>) has a private profile — visits are turned off.
+              </span>
             </span>
           </div>
         )}
@@ -261,10 +265,10 @@ export function FriendsScreen({
                     <div className="friend-card-top">
                       <div
                         className="friend-mini-avatar"
-                        style={{ background: 'var(--surface-soft)', fontSize: '1.4rem' }}
+                        style={{ background: 'var(--surface-soft)' }}
                         aria-hidden="true"
                       >
-                        🔒
+                        <Icon name="lock" size={22} />
                       </div>
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ fontWeight: 800, fontSize: '1.05rem' }}>
@@ -331,7 +335,7 @@ export function FriendsScreen({
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm"
+                      className="btn btn-secondary btn-sm"
                       style={{ flex: 1 }}
                       onClick={() => onVisitPet(friend.id)}
                     >
