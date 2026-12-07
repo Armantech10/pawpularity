@@ -89,6 +89,67 @@ export function SettingsScreen({
         <h1>Settings</h1>
         <p>Make Pawpularity feel like home for you and {player.pet.name}.</p>
       </div>
+      {mode === 'online' && (
+        <section className="card" aria-labelledby="account-heading">
+          <h2 id="account-heading" className="section-heading">
+            Online account
+          </h2>
+          <p style={{ margin: '8px 0 14px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+            Signed in as <strong>{userEmail ?? 'authenticated player'}</strong>. Your pet, friends,
+            cooldowns, and activity history are saved online. Your email is private and never shared
+            with other players.
+          </p>
+
+          {logoutError && (
+            <div className="feedback-banner error" role="alert" style={{ marginBottom: '12px' }}>
+              <span>{logoutError}</span>
+            </div>
+          )}
+
+          {onSignOut && (
+            !confirmLogout ? (
+              <div className="account-actions">
+                <button
+                  type="button"
+                  className="btn btn-secondary logout-btn"
+                  onClick={() => {
+                    setLogoutError(null);
+                    setConfirmLogout(true);
+                  }}
+                >
+                  <Icon name="logout" size={17} />
+                  <span>Log out</span>
+                </button>
+              </div>
+            ) : (
+              <div className="card-soft logout-confirm" role="region" aria-label="Confirm log out">
+                <p className="logout-confirm-text">
+                  Log out of your account? Your pet and saved data will be preserved so you can sign
+                  back in anytime.
+                </p>
+                <div className="logout-confirm-actions">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    disabled={loggingOut}
+                    onClick={() => void handleConfirmLogout()}
+                  >
+                    {loggingOut ? 'Logging out...' : 'Yes, log out'}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-ghost btn-sm"
+                    disabled={loggingOut}
+                    onClick={() => setConfirmLogout(false)}
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )
+          )}
+        </section>
+      )}
       <section className="card" aria-labelledby="appearance-heading">
         <div className="section-kicker">Appearance</div>
         <h2 id="appearance-heading" className="section-heading">Choose your atmosphere</h2>
@@ -189,67 +250,7 @@ export function SettingsScreen({
         </form>
       </section>
 
-      {mode === 'online' ? (
-        <section className="card" aria-labelledby="account-heading">
-          <h2 id="account-heading" className="section-heading">
-            Online account
-          </h2>
-          <p style={{ margin: '8px 0 14px', fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
-            Signed in as <strong>{userEmail ?? 'authenticated player'}</strong>. Your pet, friends,
-            cooldowns, and activity history are saved online. Your email is private and never shared
-            with other players.
-          </p>
-
-          {logoutError && (
-            <div className="feedback-banner error" role="alert" style={{ marginBottom: '12px' }}>
-              <span>{logoutError}</span>
-            </div>
-          )}
-
-          {onSignOut && (
-            !confirmLogout ? (
-              <div className="account-actions">
-                <button
-                  type="button"
-                  className="btn btn-secondary logout-btn"
-                  onClick={() => {
-                    setLogoutError(null);
-                    setConfirmLogout(true);
-                  }}
-                >
-                  <Icon name="logout" size={17} />
-                  <span>Log out</span>
-                </button>
-              </div>
-            ) : (
-              <div className="card-soft logout-confirm" role="region" aria-label="Confirm log out">
-                <p className="logout-confirm-text">
-                  Log out of your account? Your pet and saved data will be preserved so you can sign
-                  back in anytime.
-                </p>
-                <div className="logout-confirm-actions">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm"
-                    disabled={loggingOut}
-                    onClick={() => void handleConfirmLogout()}
-                  >
-                    {loggingOut ? 'Logging out...' : 'Yes, log out'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    disabled={loggingOut}
-                    onClick={() => setConfirmLogout(false)}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )
-          )}
-        </section>
-      ) : (
+      {mode === 'local' && (
         <section className="card" aria-labelledby="local-data-heading">
           <h2 id="local-data-heading" className="section-heading">
             Local Demo Mode

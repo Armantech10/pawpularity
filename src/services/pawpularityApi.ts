@@ -60,7 +60,11 @@ export async function signInWithEmail(email: string, password: string) {
 
 export async function signOutOnline() {
   const client = requireClient();
-  return client.auth.signOut();
+  const result = await client.auth.signOut();
+  if (result.error) {
+    return client.auth.signOut({ scope: 'local' });
+  }
+  return result;
 }
 
 export async function fetchMyDashboard(): Promise<{
